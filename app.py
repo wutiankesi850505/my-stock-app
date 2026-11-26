@@ -40,7 +40,9 @@ def fetch_all_data():
         df_base = 首次.merge(累计, on="证券代码", how="left")
         df_base["上次买入价"] = df_base["首次买入价"] 
         
-        stock_list = df_base["证券代码"].astype(str).str.zfill(6).tolist()
+        # 强制把证券代码转成统一的字符串格式，解决合并报错
+        df_base["证券代码"] = df_base["证券代码"].astype(str).str.zfill(6)
+        stock_list = df_base["证券代码"].tolist()
         
     except Exception as e:
         st.error(f"读取交割单失败，请确保 {TRADE_FILE} 已上传且格式正确。错误信息：{e}")
@@ -55,18 +57,18 @@ def fetch_all_data():
             resp.encoding = 'gbk'
             parts = resp.text.split("~")
             rt_data.append({
-                "证券代码": code,
+                "证券代码": str(code),
                 "实时股价": float(parts[3]),
                 "今日涨跌幅": float(parts[32])
             })
         except:
-            rt_data.append({"证券代码": code, "实时股价": None, "今日涨跌幅": None})
+            rt_data.append({"证券代码": str(code), "实时股价": None, "今日涨跌幅": None})
     df_rt = pd.DataFrame(rt_data)
 
     # 3. 获取估值与股息率（百度）
     val_data = []
     for code in stock_list:
-        row = {"证券代码": code}
+        row = {"证券代码": str(code)}
         try:
             df_div = ak.stock_zh_valuation_baidu(symbol=code, indicator="股息率", period="全部")
             row["股息率(%)"] = round(df_div.iloc[-1]['value'], 2) if not df_div.empty else None
@@ -101,7 +103,7 @@ def fetch_all_data():
         time.sleep(0.5)
     df_val = pd.DataFrame(val_data)
 
-    # 4. 合并并计算补仓线
+    # 4. 合并并计算补仓线 (所有代码都已经统一为字符串)
     df_final = df_base.merge(df_rt, on="证券代码", how="left")
     df_final = df_final.merge(df_val, on="证券代码", how="left")
 
@@ -123,7 +125,7 @@ def fetch_all_data():
             "PB分位_1年", "PB分位_3年", "PB分位_5年", "PB分位_10年", "PB分位_max", "证券代码"]
     
     for c in cols:
-        if c not in df_final.columns: df_final[c] = None
+        if c not in df_final.columns: df_final["证券代码"] = df_final["证券代码"].astype(str)
         
     return df_final[cols]
 
