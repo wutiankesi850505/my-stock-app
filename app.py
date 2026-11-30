@@ -22,8 +22,7 @@ def fetch_all_data():
     # 1. 读取交割单，计算首次买入成本和累计买入
     try:
         df_raw = pd.read_excel(TRADE_FILE)
-                col_map = {"成交日期": "日期", "证券代码": "代码", "证券名称": "名称", "方向": "方向", "成交价格": "价格", "成交数量": "数量", "成交金额": "发生金额"}
-        
+        col_map = {"成交日期": "日期", "证券代码": "代码", "证券名称": "名称", "方向": "方向", "成交价格": "价格", "成交数量": "数量", "成交金额": "发生金额"}
         df_buy = df_raw[df_raw["方向"].astype(str).str.contains("买入", na=False)].copy()
         df_buy["价格"] = pd.to_numeric(df_buy["价格"], errors="coerce")
         df_buy["数量"] = pd.to_numeric(df_buy["数量"], errors="coerce")
