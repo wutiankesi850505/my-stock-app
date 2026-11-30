@@ -139,7 +139,7 @@ if not df.empty:
         if "达到" in str(row["是否达到补仓线"]):
             return ['background-color: #ffcccc'] * len(row)
         return [''] * len(row)
-    
+         # 重启
     st.dataframe(df.style.apply(highlight_alert, axis=1), use_container_width=True, height=600)
 else:
     st.warning("暂无数据，请检查文件上传。")
