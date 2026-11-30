@@ -12,6 +12,9 @@ st.title("📈 我的补仓监控看板")
 # 配置区
 # ==========================================
 TRADE_FILE = "data.xlsx"
+import os
+if not os.path.exists(TRADE_FILE):
+    TRADE_FILE = "./data.xlsx"
 补仓步长 = 0.10
 
 # ==========================================
@@ -23,6 +26,7 @@ def fetch_all_data():
     try:
         df_raw = pd.read_excel(TRADE_FILE)
         col_map = {"成交日期": "日期", "证券代码": "代码", "证券名称": "名称", "方向": "方向", "成交价格": "价格", "成交数量": "数量", "成交金额": "发生金额"}
+        df_raw = df_raw.rename(columns=col_map)
         df_buy = df_raw[df_raw["方向"].astype(str).str.contains("买入", na=False)].copy()
         df_buy["价格"] = pd.to_numeric(df_buy["价格"], errors="coerce")
         df_buy["数量"] = pd.to_numeric(df_buy["数量"], errors="coerce")
